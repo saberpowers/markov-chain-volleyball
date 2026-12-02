@@ -1,0 +1,32 @@
+name: Publish AVCA slides
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+
+    steps:
+
+      - uses: actions/checkout@v7
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render slides
+        run: |
+          quarto render reports/avca/main.qmd --output index.html -M embed-resources:true
+          mkdir -p _site/avca
+          cp reports/avca/index.html _site/avca/
+
+      - uses: actions/upload-pages-artifact@v4
+
+      - uses: actions/deploy-pages@v4
