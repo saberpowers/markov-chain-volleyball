@@ -6,6 +6,7 @@ institute: Rice University
 format:
   revealjs:
     mermaid-format: png
+    slide-number: true
 ---
 
 ## Background
@@ -35,48 +36,28 @@ format:
 
 ## Markov Chain
 
-```{mermaid}
-flowchart LR
-  subgraph Serve
-    A(Serve)
-    B(Dig)
-    C(Set)
-    D(Attack)
-    B --> C
-    C --> D
-  end
-  subgraph Receive
-    E(Receive)
-    F(Dig)
-    G(Set)
-    H(Attack)
-    E --> G
-    F --> G
-    G --> H
-  end
-  A --> E
-  D --> F
-  H --> B
-  B ~~~ F
-  C ~~~ G
-  D ~~~ H
-```
-
-## Markov Chain
-
 ```{dot}
 digraph G {
+  graph [splines=spline]
+  layout=neato
   subgraph cluster0 {
-    node [style=filled,color=white];
     style=filled;
     color=lightgrey;
-    sserve;
+    node [shape = box, style = rounded];
+    sserve[label = "Serve", pos = "0,0!"];
+    sdig[label = "Dig", pos = "0,-1!"];
+    sset[label = "Set", pos = "0,-2!"];
+    sattack[label = "Attack", pos = "0,-3!"];
     sdig -> sset -> sattack;
     label = "Serving Team";
   }
   subgraph cluster1 {
-    node [style=filled];
-    rreceive;
+    node [shape = box, style = "rounded, filled"];
+    rreceive[label = "Receive", pos = "2,0!"];
+    rdig[label = "Dig", pos = "2,-1!"];
+    rset[label = "Set", pos = "2,-2!"];
+    rattack[label = "Attack", pos = "2,-3!"];
+    rreceive -> rset;
     rdig -> rset -> rattack;
     label = "Receiving Team";
     color=blue
@@ -86,7 +67,6 @@ digraph G {
   sattack -> rdig;
 }
 ```
-
 
 ##
 
