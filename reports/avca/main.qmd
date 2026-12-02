@@ -1,0 +1,222 @@
+
+---
+title: Actionable insights from DataVolley data
+author: Scott Powers
+institute: Rice University
+format:
+  revealjs:
+    mermaid-format: png
+---
+
+## Background
+
+- 2013--2017 Stanford University (phd student)
+- 2017--2021 Los Angeles Dodgers
+- 2022 Houston Astros
+- 2023+ Rice University (professor)
+
+. . .
+
+- 2000+ mediocre volleyball player
+  - 2016-2017 MVVC (17s-2 assistant coach)
+
+## DataVolley Data
+
+| Skill   |   |   |   |   |   |   |   |
+|---------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Serve   | # | / | + | ! | - |   | = |
+| Receive | # |   | + | ! | - | / | = |
+| Set     | # |   | + |   | - |   | = |
+| Attack  | # |   | + |   | - | / | = |
+| Block   | # |   | + | ! | - | / | = |
+| Dig     | # |   | + |   | - |   | = |
+
+2022 NCAA season: 5,000,000+ touches
+
+## Markov Chain
+
+```{mermaid}
+flowchart LR
+  subgraph Serve
+    A(Serve)
+    B(Dig)
+    C(Set)
+    D(Attack)
+    B --> C
+    C --> D
+  end
+  subgraph Receive
+    E(Receive)
+    F(Dig)
+    G(Set)
+    H(Attack)
+    E --> G
+    F --> G
+    G --> H
+  end
+  A --> E
+  D --> F
+  H --> B
+  B ~~~ F
+  C ~~~ G
+  D ~~~ H
+```
+
+## Markov Chain
+
+```{dot}
+digraph G {
+  subgraph cluster0 {
+    node [style=filled,color=white];
+    style=filled;
+    color=lightgrey;
+    sserve;
+    sdig -> sset -> sattack;
+    label = "Serving Team";
+  }
+  subgraph cluster1 {
+    node [style=filled];
+    rreceive;
+    rdig -> rset -> rattack;
+    label = "Receiving Team";
+    color=blue
+  }
+  sserve -> rreceive;
+  rattack -> sdig;
+  sattack -> rdig;
+}
+```
+
+
+##
+
+{{<video https://youtu.be/kFZ6Pt7fRFM width="1050" height="700">}}
+
+## Credit Attribution
+
+```{mermaid}
+%%| fig-width: 100%
+flowchart LR
+  A(Attack) --> B(Error)
+  A --> C(Error)
+  C --> D(Block)
+  C --> E(No)
+  D --> F(Error)
+  D --> G(No)
+  G --> H(Return)
+  G --> I(Through)
+  E -.-> J(Dig/Kill)
+  H -.-> K(Dig/Kill)
+  I -.-> L(Dig/Kill)
+```
+
+## Credit Attribution (offense)
+
+``` {mermaid}
+%%| fig-width: 100%
+flowchart LR
+  A(Attack) -->|91%| B(Error)
+  A --> C(No)
+  C -->|70%| D(Block)
+  C --> E(No)
+  D -->|81%| F(Error)
+  D --> G(No)
+  G -->|72%| H(Return)
+  G --> I(Through)
+  E -.->|69%| J(Dig/Kill)
+  H -.->|89%| K(Dig/Kill)
+  I -.->|79%| L(Dig/Kill)
+```
+Percentages reflect credit attribution: attacker vs. setter
+
+## Credit Attribution (defense)
+
+```{mermaid}
+%%| fig-width: 100%
+flowchart LR
+  A(Attack) -->|N/A| B(Error)
+  A --> C(No)
+  C -->|100%| D(Block)
+  C --> E(No)
+  D -->|100%| F(Error)
+  D --> G(No)
+  G -->|100%| H(Return)
+  G --> I(Through)
+  E -.->|52%| J(Dig/Kill)
+  H -.->|100%| K(Dig/Kill)
+  I -.->|28%| L(Dig/Kill)
+```
+Percentages reflect credit attribution: blocker vs. digger
+
+## Example
+
+![](images/example_attribution.png)
+
+## All Digs Are Not Created Equal
+
+![](images/dig_comparison){fig-align="center"}
+
+## Points Gained Leaderboard
+
+|   | Player                | Team              | PG/S  | Pro       |
+|---|-----------------------|-------------------|:-----:|:-:        |
+| 1 | McKenna Melville      | UCF               | +1.01 |           |
+| 2 | Elizabeth Juhnke      | South Dakota      | +0.97 |           |
+| 3 | Carissa Barnes        | Texas A&M-CC      | +0.82 |           |
+| 4 | Paula G&#x00FC;rsching| Youngstown St     | +0.78 | &#x2713;  |
+| 5 | Brooke Nuneviller     | Oregon            | +0.77 | &#x2713;  |
+| 6 | Callie Martin         | Wright St         | +0.75 |           |
+| 7 | Claire Hoffman        | Washington        | +0.72 | &#x2713;  |
+| 8 | Amber Igiede          | UCF               | +0.71 | &#x2713;  |
+
+## Leaderboard, continued
+
+|   | Player                | Team              | PG/S  | Pro       |
+|---|-----------------------|-------------------|:-----:|:-:|
+| 9 | Jenna Story           | Wright St         | +0.71 |           |
+|10 | Crystal Burk          | South Dakota St   | +0.71 | &#x2713;  |
+|11 | Yelianiz Torres       | Bowling Green St  | +0.70 |           |
+|12 | Julia Bergmann        | Georgia Tech      | +0.70 | &#x2713;  |
+|13 | Ashlyn Lovett         | Georgia Southern  | +0.67 |           |
+|14 | Claranne Fechter      | Campbell          | +0.66 |           |
+|15 | Dana Axner            | Florida Gulf Coast| +0.66 |           |
+|16 | Isabella Brady        | Davidson          | +0.66 |           |
+
+## Strength of Schedule
+
+outcome = player skill - opponent skill + luck
+
+player skill = outcome + opponent skill - luck
+
+GLMM: Generalized Linear Mixed-Effects Model
+
+## Adjusted Leaderboard
+
+|   | Player                | Team              | PG/S  | Pro       |
+|---|-----------------------|-------------------|:-----:|:-:        |
+| 1 | McKenna Melville      | UCF               | +1.22 |           |
+| 2 | Brooke Nuneviller     | Oregon            | +1.19 | &#x2713;  |
+| 3 | Julia Bergmann        | Georgia Tech      | +1.12 | &#x2713;  |
+| 4 | Claire Hoffman        | Washington        | +1.10 | &#x2713;  |
+| 5 | Madi Kubik            | Nebraska          | +1.07 | &#x2713;  |
+| 6 | Elizabeth Juhnke      | South Dakota      | +1.07 |           |
+| 7 | Kendall Kipp          | Stanford          | +1.06 | &#x2713;  |
+| 8 | Taylor Head (Smith)   | Arkansas          | +0.96 | &#x2713;  |
+
+## Adjusted Leaderboard, continued
+
+|   | Player                | Team              | PG/S  | Pro       |
+|---|-----------------------|-------------------|:-----:|:-:        |
+| 9 | Jess Mruzik           | Michigan          | +0.96 | &#x2713;  |
+|10 | Logan Eggleston       | Texas             | +0.96 | &#x2713;  |
+|11 | Taylor Landfair       | Minnesota         | +0.93 | &#x2713;  |
+|12 | Eva Hudson            | Purdue            | +0.91 | &#x2713;  |
+|13 | Skylar Fields         | USC               | +0.89 | &#x2713;  |
+|14 | Morgahn Fingall       | Tennessee         | +0.88 | &#x2713;  |
+|15 | Bianca Bertolino      | Georgia Tech      | +0.87 | &#x2713;  |
+|16 | Madi Robinson         | Utah              | +0.86 | &#x2713;  |
+
+##
+
+![](images/avca_all_americans_adj)
+
