@@ -23,7 +23,9 @@ jobs:
 
       - name: Render slides
         run: |
+          cd reports/avca
           quarto render reports/avca/main.qmd --output index.html -M embed-resources:true
+          cd ../..
           mkdir -p _site/avca
           cp reports/avca/index.html _site/avca/
 
