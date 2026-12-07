@@ -34,8 +34,8 @@ format:
 ## Player evaluation goals
 
 1. Introduction to advanced player evaluation techniques
-    a. Touch-by-touch [point win probability]style="color:dodgerblue"}
-    b. [Credit attribution]style="color:dodgerblue"} to individual players
+    a. Touch-by-touch [point win probability]{style="color:dodgerblue"}
+    b. [Credit attribution]{style="color:dodgerblue"} to individual players
     c. Adjustment for [quality of competition]{style="color:dodgerblue"}
 
 
