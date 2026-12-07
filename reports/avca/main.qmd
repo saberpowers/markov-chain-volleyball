@@ -2,11 +2,12 @@
 ---
 title: Actionable insights from DataVolley data
 author: Scott Powers
-institute: Rice University
+institute: "[![](images/rice.png){width=500}](https://sport.rice.edu/sport-analytics/){target=_blank}"
 format:
   revealjs:
-    mermaid-format: png
+    footer: "saberpowers.com/talks/avca26"
     slide-number: true
+    theme: rice.scss
 ---
 
 ## Background
@@ -20,8 +21,25 @@ format:
 
 - 2000+ mediocre volleyball player
   - 2016-2017 MVVC (17s-2 assistant coach)
+  - 2 peer-reviewed papers on volleyball analytics
 
-## DataVolley Data
+
+## Learning objectives
+
+1. Introduction to advanced player evaluation techniques
+2. Take-away insights about women's D-I volleyball
+3. Tips for collaboration with students at your university
+
+
+## Player evaluation goals
+
+1. Introduction to advanced player evaluation techniques
+    a. Touch-by-touch [point win probability]style="color:dodgerblue"}
+    b. [Credit attribution]style="color:dodgerblue"} to individual players
+    c. Adjustment for [quality of competition]{style="color:dodgerblue"}
+
+
+## DataVolley data
 
 | Skill   |   |   |   |   |   |   |   |
 |---------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -34,109 +52,227 @@ format:
 
 2022 NCAA season: 5,000,000+ touches
 
-## Markov Chain
+
+## Point win probability
+
+Markov chain model
 
 ```{dot}
-digraph G {
-  graph [splines=spline]
-  layout=neato
-  subgraph cluster0 {
-    style=filled;
-    color=lightgrey;
-    node [shape = box, style = rounded];
-    sserve[label = "Serve", pos = "0,0!"];
-    sdig[label = "Dig", pos = "0,-1!"];
-    sset[label = "Set", pos = "0,-2!"];
-    sattack[label = "Attack", pos = "0,-3!"];
-    sdig -> sset -> sattack;
-    label = "Serving Team";
+digraph {
+  bgcolor = "#002b36"
+  graph [splines = spline]
+  edge [color = "#93a1a1", arrowhead = vee]
+  node [color = "#93a1a1", fontcolor = "#93a1a1", fillcolor = "#073642"]
+  node [shape = box, style = rounded]
+  layout = neato
+  scale = "1.4, 0.8"
+
+  {
+    sserve [pos = "0, 0!", label = "Serve"]
+    sdig [pos = "1, 0!", label = "Dig"]
+    sset [pos = "2, 0!", label = "Set"]
+    sattack [pos = "3, 0!", label = "Attack"]
+    spoint [pos = "4, 0!", label = "Point", style = solid]
+    label = "Serving Team"
   }
-  subgraph cluster1 {
-    node [shape = box, style = "rounded, filled"];
-    rreceive[label = "Receive", pos = "2,0!"];
-    rdig[label = "Dig", pos = "2,-1!"];
-    rset[label = "Set", pos = "2,-2!"];
-    rattack[label = "Attack", pos = "2,-3!"];
-    rreceive -> rset;
-    rdig -> rset -> rattack;
-    label = "Receiving Team";
-    color=blue
+
+  {
+    node [style = "rounded,filled"]
+    rreceive [pos = "0, -2!", label = "Receive"]
+    rdig [pos = "1, -2!", label = "Dig"]
+    rset [pos = "2, -2!", label = "Set"]
+    rattack [pos = "3, -2!", label = "Attack"]
+    rpoint [pos = "4, -2!", label = "Sideout", style = filled]
   }
-  sserve -> rreceive;
-  rattack -> sdig;
-  sattack -> rdig;
+
+  sserve -> rreceive -> rset
+  sdig -> sset -> sattack -> spoint, rpoint, rdig
+  rdig -> rset -> rattack -> rpoint, spoint, sdig
 }
 ```
 
-##
 
-{{<video https://youtu.be/kFZ6Pt7fRFM width="1050" height="700">}}
+## Point win probability example
 
-## Credit Attribution
+{{<video https://youtu.be/kFZ6Pt7fRFM width="900" height="600">}}
 
-```{mermaid}
-%%| fig-width: 100%
-flowchart LR
-  A(Attack) --> B(Error)
-  A --> C(Error)
-  C --> D(Block)
-  C --> E(No)
-  D --> F(Error)
-  D --> G(No)
-  G --> H(Return)
-  G --> I(Through)
-  E -.-> J(Dig/Kill)
-  H -.-> K(Dig/Kill)
-  I -.-> L(Dig/Kill)
+
+## Credit attribution on serve
+
+![](images/credit_attribution_serve.png)
+
+## Credit attribution on attack
+
+![](images/credit_attribution_attack.png)
+
+
+## Credit attribution
+
+```{dot}
+digraph {
+  bgcolor = "#002b36"
+  edge [color = "#93a1a1", arrowhead = vee]
+  node [color = "#93a1a1", fontcolor = "#93a1a1", fillcolor = "#073642"]
+  node [shape = box, style = rounded]
+  layout = neato
+  scale = "1.2, 0.7"
+
+  attack[pos = "0, 0!", label = "Attack"]
+  attack_no_error [pos = "1, -1!", label = "No\nError"]
+  block_touch [pos = "2, 0!", label = "Block\nTouch"]
+  attack_no_block [pos = "2, -2!", label = "No\nBlock"]
+  block_no_error [pos = "3, -1!", label = "No\nError", ]
+  block_return [pos = "4, 0!", label = "Returned\nby Block"]
+  block_through [pos = "4, -2!", label = "Through\nthe Block"]
+
+  {
+    node [style = "filled"]
+    attack_error [pos = "1, 1!", label = "Attack\nError"]
+    attack_no_block_outcome [pos = "3.5, -3!", label = "Dig/Kill"]
+    block_error [pos = "3, 1!", label = "Block\nError"]
+    block_return_outcome [pos = "5.5, 0!", label = "Dig/Kill"]
+    block_through_outcome [pos = "5.5, -2!", label = "Dig/Kill"]
+  }
+
+  attack -> attack_error, attack_no_error
+  attack_no_error -> block_touch, attack_no_block
+  block_touch -> block_error, block_no_error
+  block_no_error -> block_return, block_through
+
+  {
+    edge [style = dotted]
+    attack_no_block -> attack_no_block_outcome
+    block_return -> block_return_outcome
+    block_through -> block_through_outcome
+  }
+}
 ```
 
-## Credit Attribution (offense)
 
-``` {mermaid}
-%%| fig-width: 100%
-flowchart LR
-  A(Attack) -->|91%| B(Error)
-  A --> C(No)
-  C -->|70%| D(Block)
-  C --> E(No)
-  D -->|81%| F(Error)
-  D --> G(No)
-  G -->|72%| H(Return)
-  G --> I(Through)
-  E -.->|69%| J(Dig/Kill)
-  H -.->|89%| K(Dig/Kill)
-  I -.->|79%| L(Dig/Kill)
+## Credit attribution [(offense)]{style="color:dodgerblue"}
+
+```{dot}
+digraph {
+  bgcolor = "#002b36"
+  edge [color = "#93a1a1", arrowhead = vee]
+  node [color = "#93a1a1", fontcolor = "#93a1a1", fillcolor = "#073642"]
+  node [shape = box, style = rounded]
+  layout = neato
+  scale = "1.2, 0.7"
+
+  attack[pos = "0, 0!", label = "Attack"]
+  attack_no_error [pos = "1, -1!", label = "No\nError"]
+  block_touch [pos = "2, 0!", label = "Block\nTouch"]
+  attack_no_block [pos = "2, -2!", label = "No\nBlock"]
+  block_no_error [pos = "3, -1!", label = "No\nError", ]
+  block_return [pos = "4, 0!", label = "Returned\nby Block"]
+  block_through [pos = "4, -2!", label = "Through\nthe Block"]
+
+  {
+    node [style = "filled"]
+    attack_error [pos = "1, 1!", label = "Attack\nError"]
+    attack_no_block_outcome [pos = "3.5, -3!", label = "Dig/Kill"]
+    block_error [pos = "3, 1!", label = "Block\nError"]
+    block_return_outcome [pos = "5.5, 0!", label = "Dig/Kill"]
+    block_through_outcome [pos = "5.5, -2!", label = "Dig/Kill"]
+  }
+
+  attack -> attack_error, attack_no_error
+  attack_no_error -> block_touch, attack_no_block
+  block_touch -> block_error, block_no_error
+  block_no_error -> block_return, block_through
+
+  {
+    edge [style = dotted]
+    attack_no_block -> attack_no_block_outcome
+    block_return -> block_return_outcome
+    block_through -> block_through_outcome
+  }
+
+  {
+    node [shape = plaintext, fontcolor = dodgerblue]
+    attack_pct [pos = "0.5, 0!", label = "91%"]
+    attack_no_error_pct [pos = "1.5, -1!", label = "70%"]
+    block_touch_pct [pos = "2.5, 0!", label = "81%"]
+    block_no_error_pct [pos = "3.5, -1!", label = "72%"]
+    attack_no_block_pct [pos = "2.75, -2.5!", label = "69%"]
+    block_return_pct [pos = "4.75, 0!", label = "89%"]
+    block_through_pct [pos = "4.75, -2!", label = "79%"]
+  }
+}
 ```
-Percentages reflect credit attribution: attacker vs. setter
+Percentages reflect credit attribution: [attacker]{style="color:dodgerblue"} vs. setter
 
-## Credit Attribution (defense)
 
-```{mermaid}
-%%| fig-width: 100%
-flowchart LR
-  A(Attack) -->|N/A| B(Error)
-  A --> C(No)
-  C -->|100%| D(Block)
-  C --> E(No)
-  D -->|100%| F(Error)
-  D --> G(No)
-  G -->|100%| H(Return)
-  G --> I(Through)
-  E -.->|52%| J(Dig/Kill)
-  H -.->|100%| K(Dig/Kill)
-  I -.->|28%| L(Dig/Kill)
+## Credit attribution [(defense)]{style="color:darkorange"}
+
+```{dot}
+digraph {
+  bgcolor = "#002b36"
+  edge [color = "#93a1a1", arrowhead = vee]
+  node [color = "#93a1a1", fontcolor = "#93a1a1", fillcolor = "#073642"]
+  node [shape = box, style = rounded]
+  layout = neato
+  scale = "1.2, 0.7"
+
+  attack[pos = "0, 0!", label = "Attack"]
+  attack_no_error [pos = "1, -1!", label = "No\nError"]
+  block_touch [pos = "2, 0!", label = "Block\nTouch"]
+  attack_no_block [pos = "2, -2!", label = "No\nBlock"]
+  block_no_error [pos = "3, -1!", label = "No\nError", ]
+  block_return [pos = "4, 0!", label = "Returned\nby Block"]
+  block_through [pos = "4, -2!", label = "Through\nthe Block"]
+
+  {
+    node [style = "filled"]
+    attack_error [pos = "1, 1!", label = "Attack\nError"]
+    attack_no_block_outcome [pos = "3.5, -3!", label = "Dig/Kill"]
+    block_error [pos = "3, 1!", label = "Block\nError"]
+    block_return_outcome [pos = "5.5, 0!", label = "Dig/Kill"]
+    block_through_outcome [pos = "5.5, -2!", label = "Dig/Kill"]
+  }
+
+  attack -> attack_error, attack_no_error
+  attack_no_error -> block_touch, attack_no_block
+  block_touch -> block_error, block_no_error
+  block_no_error -> block_return, block_through
+
+  {
+    edge [style = dotted]
+    attack_no_block -> attack_no_block_outcome
+    block_return -> block_return_outcome
+    block_through -> block_through_outcome
+  }
+
+  {
+    node [shape = plaintext, fontcolor = darkorange]
+    attack_no_error_pct [pos = "1.5, -1!", label = "100%"]
+    block_touch_pct [pos = "2.5, 0!", label = "100%"]
+    block_no_error_pct [pos = "3.5, -1!", label = "100%"]
+    attack_no_block_pct [pos = "2.75, -2.5!", label = "52%"]
+    block_return_pct [pos = "4.75, 0!", label = "100%"]
+    block_through_pct [pos = "4.75, -2!", label = "28%"]
+  }
+}
 ```
-Percentages reflect credit attribution: blocker vs. digger
+Percentages reflect credit attribution: [blocker]{style="color:darkorange"} vs. digger
 
-## Example
 
-![](images/example_attribution.png)
+## Credit attribution example
 
-## All Digs Are Not Created Equal
+![](images/credit_attribution_example.png)
 
-![](images/dig_comparison){fig-align="center"}
 
-## Points Gained Leaderboard
+## Credit attribution results
+
+- Kaylee Cox (Missouri): [+3.4%]{style="color:dodgerblue"} per serve
+- Lexi Rodriguez (Nebraska): [+5.7%]{style="color:dodgerblue"} per pass opportunity
+- Sage K-Torres (Texas): [+1.8%]{style="color:dodgerblue"} per set
+- Skylar Fields (USC): [+6.5%]{style="color:dodgerblue"} per attack
+- Kaitlyn Hord (Nebraska): [+5.5%]{style="color:dodgerblue"} per block opportunity
+
+
+## Points Gained leaderboard
 
 |   | Player                | Team              | PG/S  | Pro       |
 |---|-----------------------|-------------------|:-----:|:-:        |
@@ -149,7 +285,8 @@ Percentages reflect credit attribution: blocker vs. digger
 | 7 | Claire Hoffman        | Washington        | +0.72 | &#x2713;  |
 | 8 | Amber Igiede          | UCF               | +0.71 | &#x2713;  |
 
-## Leaderboard, continued
+
+## Points Gained leaderboard, cont.
 
 |   | Player                | Team              | PG/S  | Pro       |
 |---|-----------------------|-------------------|:-----:|:-:|
@@ -162,15 +299,21 @@ Percentages reflect credit attribution: blocker vs. digger
 |15 | Dana Axner            | Florida Gulf Coast| +0.66 |           |
 |16 | Isabella Brady        | Davidson          | +0.66 |           |
 
-## Strength of Schedule
 
-outcome = player skill - opponent skill + luck
+## Quality of competition
 
-player skill = outcome + opponent skill - luck
+Generalized linear mixed-effects model (GLMM)
 
-GLMM: Generalized Linear Mixed-Effects Model
+$$
+    \text{Outcome} = (\text{Player Skill} - \text{Opponent Skill}) + \text{Luck}
+$$
 
-## Adjusted Leaderboard
+$$
+    \text{Player Skill} = (\text{Outcome} - \text{Luck}) + \text{Opponent Skill}
+$$
+
+
+## Adjusted leaderboard
 
 |   | Player                | Team              | PG/S  | Pro       |
 |---|-----------------------|-------------------|:-----:|:-:        |
@@ -183,7 +326,8 @@ GLMM: Generalized Linear Mixed-Effects Model
 | 7 | Kendall Kipp          | Stanford          | +1.06 | &#x2713;  |
 | 8 | Taylor Head (Smith)   | Arkansas          | +0.96 | &#x2713;  |
 
-## Adjusted Leaderboard, continued
+
+## Adjusted leaderboard, cont.
 
 |   | Player                | Team              | PG/S  | Pro       |
 |---|-----------------------|-------------------|:-----:|:-:        |
@@ -196,7 +340,17 @@ GLMM: Generalized Linear Mixed-Effects Model
 |15 | Bianca Bertolino      | Georgia Tech      | +0.87 | &#x2713;  |
 |16 | Madi Robinson         | Utah              | +0.86 | &#x2713;  |
 
-##
+## Rice Sport Analytics Team
 
-![](images/avca_all_americans_adj)
+## Tips for collaborating with students
 
+1. Students can implement this level of analysis
+2. Invite them to attend practice and collect data
+
+## Take-away insights
+
+1. Even with no block touch, blockers influence attack outcomes as much as diggers (52% vs. 48%)
+
+## The End
+
+saberpowers.com/[research](https://saberpowers.com/research){target=_blank}
