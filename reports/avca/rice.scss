@@ -3,3 +3,32 @@
 $body-bg: #002b36 !default;
 $body-color: #93a1a1 !default;
 $link-color: #1e90ff !default;
+
+/*-- scss:rules --*/
+
+.graphviz {
+  svg > g > polygon:first-child {
+    fill: transparent;
+  }
+  .node {
+    path, polygon, ellipse {
+      fill: $body-bg;
+      stroke: $body-color;
+    }
+    text {
+      fill: $body-color;
+    }
+  }
+  .edge {
+    path {
+      stroke: $body-color;
+    }
+    polygon {
+      fill: $body-color;
+      stroke: $body-color;
+    }
+    text {
+      fill: $body-color;
+    }
+  }
+}
