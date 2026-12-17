@@ -383,6 +383,8 @@ graph {
 
 ## Case study: Transfer portal
 
+Two real outside hitters who transferred after 2022:
+
 | Player       | [PG/S]{style="color:dodgerblue"}  | Serve | Pass  | Set   | Attack| Block |
 |--------------|-------                            |-------|-------|-------|-------|-------|
 | A (SEC)      | [+0.73]{style="color:dodgerblue"} | +0.17 | +0.22 | +0.02 | +0.21 | +0.12 |
