@@ -380,6 +380,19 @@ graph {
 |15 | Bianca Bertolino      | Georgia Tech      | +0.87 | &#x2713;  |
 |16 | Madi Robinson         | Utah              | +0.86 | &#x2713;  |
 
+
+## Case study: Transfer portal
+
+| Player       | [PG/S]{style="color:dodgerblue"}  | Serve | Pass  | Set   | Attack| Block |
+|--------------|-------                            |-------|-------|-------|-------|-------|
+| A (SEC)      | [+0.73]{style="color:dodgerblue"} | +0.17 | +0.22 | +0.02 | +0.21 | +0.12 |
+| B (Horizon)  | [+0.73]{style="color:dodgerblue"} | +0.09 | +0.03 | -0.01 | +0.63 | -0.01 |
+
+- What do these numbers tell you?
+- What don't these numbers tell you?
+    - What is the most important missing information?
+
+
 ## Case study: Defensive specialist sub
 
 Points Gained per reception opportunity
